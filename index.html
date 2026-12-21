@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1726">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183638">
 <title>OAB APROVA | Preparação contínua</title>
 <meta name="description" content="Sistema adaptativo para a 1ª fase da OAB com calendário oficial, diagnóstico de erros, reforço de conceitos, questões e revisão espaçada.">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=roda3">
 <style>
 .hidden{display:none!important}.calendar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.date-card{border:1px solid #e3e7eb;border-radius:15px;padding:14px;background:#fff}.date-card span{display:block;font-size:9px;text-transform:uppercase;font-weight:900;color:#687588}.date-card strong{display:block;font-size:18px;margin:5px 0}.date-card small{color:#687588}.calendar-edit{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:9px;align-items:end;margin-top:12px}.error-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.error-card{border:1px solid #e1e6ea;border-radius:14px;padding:13px;background:#fff}.error-card span{font-size:9px;text-transform:uppercase;font-weight:900;color:#687588}.error-card strong{display:block;font-size:22px;margin-top:4px}.filters{display:grid;grid-template-columns:1.2fr repeat(3,.8fr);gap:9px;margin:12px 0}.error-list{display:grid;gap:9px}.err{border:1px solid #e1e5e9;border-radius:15px;padding:14px;background:#fff;display:grid;grid-template-columns:1fr auto;gap:12px}.err.recurrent{border-left:4px solid #b64f49}.err h4{margin:0 0 5px}.err p{font-size:11px;color:#5e6b79;margin:4px 0;line-height:1.45}.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.pill{font-size:9px;font-weight:800;padding:4px 7px;border-radius:999px;background:#eef2f5;color:#31506e}.pill.bad{background:#fff0ee;color:#8f3030}.pill.warn{background:#fff4d8;color:#6f5421}.err-actions{display:flex;gap:6px;flex-wrap:wrap;align-content:start;justify-content:flex-end}.concept-list{display:grid;gap:7px}.concept-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;border-top:1px solid #edf0f2;padding:10px 0}.concept-row small{display:block;color:#687588;margin-top:2px}.rule-box{margin-top:12px;padding:12px;border-radius:12px;background:#f7f9fb;border-left:3px solid #315f8a;font-size:11px;line-height:1.5}.feedback-tools{display:grid;gap:10px;margin-top:12px}.cause-buttons{display:flex;gap:7px;flex-wrap:wrap}.cause-buttons button.active{background:#0e2134;color:#fff}.question-feedback{padding:15px;border-radius:14px;background:#f2faf6;border:1px solid #c8e3d6}.question-feedback.bad{background:#fff5f4;border-color:#ebc5c1}.question-feedback h4{margin:0 0 6px}.question-feedback p{font-size:12px;line-height:1.5}.top-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.top-meta .exam-chip{white-space:nowrap}@media(max-width:1000px){.calendar-grid,.error-grid{grid-template-columns:1fr 1fr}.calendar-edit,.filters{grid-template-columns:1fr 1fr}.err{grid-template-columns:1fr}.err-actions{justify-content:flex-start}}@media(max-width:620px){.calendar-grid,.error-grid,.calendar-edit,.filters{grid-template-columns:1fr}.concept-row{grid-template-columns:1fr}.top-meta{align-items:stretch}}
 
@@ -16,7 +16,54 @@
 #giroDialog::backdrop{background:#061520cc}#giroDialog button{background:#162c31;border:0;color:white;border-radius:9px;font-weight:bold;padding:8px 15px;margin:6px 14px;cursor:pointer}#giroFrame{border:0;width:100%;height:calc(100% - 50px);display:block}
 @media(max-width:550px){.giro-launch{gap:8px;padding:10px}.giro-launch strong{font-size:12px;padding:8px}.giro-launch b{font-size:17px}#train .giro-launch small{font-size:11px}#giroDialog{height:100dvh;width:100%;border-radius:0}}
 </style>
-</head>
+<style>.app-shell{display:block}
+.sidebar{position:relative;z-index:9;display:flex;align-items:center;justify-content:space-between;flex-direction:row;height:auto;padding:17px max(4vw,calc((100vw - 1176px)/2));background:#fffefa;color:var(--ink);gap:16px;border-bottom:1px solid #d5d9ce}
+.brand{border:0;padding:0;gap:10px;white-space:nowrap}
+.brand-mark{width:39px;height:39px;background:#ffcf44;border:2px solid #192e32;border-radius:13px;box-shadow:0 3px #192e32;transform:rotate(-7deg)}
+.brand strong{font-size:21px;letter-spacing:-1.2px;font-weight:950}.brand strong span{display:inline;font-size:inherit;color:#14735a;margin-left:4px}
+.sidebar-foot{display:none}.sidebar .nav{display:flex;align-items:center;margin:0;gap:5px;overflow:visible}
+.sidebar .nav-item,.libraryMenu summary{font-size:14px;font-weight:700;white-space:nowrap;padding:10px 14px;border-radius:32px;color:#395052;cursor:pointer;list-style:none}
+.libraryMenu summary::-webkit-details-marker{display:none}.libraryMenu summary span{font-weight:900}
+.sidebar .nav-item.active{background:#183638;color:white}.sidebar .nav-item:hover,.libraryMenu summary:hover{background:#e3f2e6;color:#173638}
+.libraryMenu{position:relative}.libraryGrid{display:grid;grid-template-columns:1fr 1fr;position:absolute;top:calc(100% + 12px);right:0;padding:14px;gap:4px;background:#fffefa;border:2px solid #192e32;border-radius:18px;box-shadow:0 6px #192e32}
+.libraryGrid .nav-item{border-radius:10px;padding:12px 8px;gap:5px}.libraryGrid .nav-item span{color:#10624e;font-size:16px}
+.main{width:92%;max-width:1176px;margin:auto;padding:0 0 60px;overflow:visible}
+.profileRow{font-size:12px;text-align:right;color:#536561;margin:14px 0}
+.main:has([data-view=dashboard].active) .topbar{display:none}
+.top-meta,.actions-row{display:flex;gap:9px;flex-wrap:wrap}
+.startGrid{display:grid;grid-template-columns:1.9fr 1fr;gap:20px}
+#playGiro,.dailyPanel,.drills button{border:2px solid #192e32;box-shadow:0 5px #192e32;border-radius:25px;padding:clamp(20px,2.7vw,36px);color:#192e32;min-width:0;text-align:left}
+#playGiro{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;background:#ffd253 radial-gradient(#e5b132 1px,transparent 1.3px) 0 0/17px 17px}
+.sticker{background:#fff9ed;display:block;font-size:11px;border:2px solid;border-radius:7px;font-weight:900;letter-spacing:.08em;padding:6px 11px;transform:rotate(-3deg)}
+.giroName{font-size:clamp(55px,6.2vw,82px);font-weight:950;line-height:1.1;letter-spacing:-.075em;margin:16px 0 10px}
+.giroName i{color:#c33220;font-style:normal}.giroMsg{font-size:16px;font-weight:550;line-height:1.45}
+.giroAction{display:flex;align-items:center;gap:26px;font-size:16px;font-weight:800;background:#182f32;color:white;margin-top:25px;border-radius:14px;padding:12px 22px}
+.giroAction b{font-size:21px}.dialArt{position:absolute;width:46%;top:50%;right:1.5%;transform:translateY(-50%) rotate(9deg);z-index:-1}
+.wedges{transform-origin:170px 170px;transition:transform .8s cubic-bezier(.17,.7,.25,1)}#playGiro:hover .wedges{transform:rotate(72deg)}
+.dailyPanel{background:#fffefa;display:flex;flex-direction:column;justify-content:space-between;gap:11px;padding:clamp(18px,2vw,30px)}
+.rowFlex{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dailyPanel small{font-size:12px;font-weight:900;letter-spacing:.08em}#dayDate{font-size:13px;color:#546469}
+#weekStrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#weekStrip span{text-align:center;font-size:11px;font-weight:750;color:#5a676b}
+#weekStrip b{display:grid;place-items:center;margin:6px auto 0;aspect-ratio:1;max-width:36px;border-radius:50%;font-size:13px;background:#f2f1e9;color:#203638}
+#weekStrip .now b{outline:2px solid #192e32;background:#ffda69}#weekStrip .done b{background:#197355;color:white}
+.dayCount{font-size:14px}.dayCount b{font-size:34px;letter-spacing:-.05em;margin-right:6px}
+#goal{appearance:none;width:100%;height:12px;border-radius:12px;border:0;background:#e9e9df;overflow:hidden}
+#goal::-webkit-progress-bar{background:#e9e9df}#goal::-webkit-progress-value{background:#209469;border-radius:12px}#goal::-moz-progress-bar{background:#209469}
+.dailyPanel p{margin:0;color:var(--muted);font-size:14px}.dailyPanel button,.trainTitle button{background:transparent;border:0;padding:5px 0;text-align:left;font-weight:750;color:#15664e;font-size:14px}
+.trainTitle{margin:32px 0 14px}.trainTitle h2{font-size:27px;font-weight:880;letter-spacing:-.05em;margin:0}
+.drills{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.drills button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 15px;border-radius:18px;padding:21px;background:#a6e6cc;position:relative;transition:transform .16s}
+.drills button:nth-child(2){background:#ffb39b}.drills button:nth-child(3){background:#cfc6ff}
+.drills button:hover{transform:translateY(-3px)}.drills button svg{grid-row:span 2;background:#fffefa;border:2px solid;border-radius:14px;padding:9px;width:48px;height:48px}
+.drills button b{font-size:19px;letter-spacing:-.03em}.drills button span{font-size:14px;line-height:1.35}
+.hero-card{background:#193a3c;min-height:0;padding:26px;box-shadow:none;border-radius:20px}.hero-copy h2{font:850 28px/1.13 system-ui;letter-spacing:-.04em}
+.noProjection .hero-card{grid-template-columns:1fr}.noProjection .score-orbit,.newStudent .metric-grid,.newStudent .content-grid,.newStudent .status-card{display:none}
+.newStudent .hero-grid{grid-template-columns:1fr}.page>details{margin:22px 0;padding:18px;background:#fffefa;border-radius:15px}.page>details summary{cursor:pointer;font-weight:750}
+@media(max-width:1050px){.sidebar .nav-item,.libraryMenu summary{padding:9px;font-size:13px}.startGrid{grid-template-columns:1.6fr 1fr}.giroMsg{font-size:14px}.dialArt{width:40%}.drills button{padding:15px;gap:6px 10px}.drills button svg{width:38px;height:38px;padding:6px}}
+@media(max-width:890px){.sidebar{flex-wrap:wrap;gap:14px;padding:14px 4% 10px}.sidebar .nav{order:3;width:100%;justify-content:space-between}.libraryMenu{position:static}.libraryGrid{top:100%;right:3%;width:min(94%,460px)}.startGrid{grid-template-columns:1fr}.dialArt{width:42%;max-width:290px}.dailyPanel{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.dailyPanel .rowFlex,#weekStrip{grid-column:1}.dayCount,#goal,.dailyPanel p{grid-column:2}.dayCount{grid-row:1}#goal{grid-row:2;align-self:center}.dailyPanel p{grid-row:3}.drills{grid-template-columns:1fr}.drills button{padding:15px 18px}.drills button span{font-size:14px}.study-layout,.session-area,.session-setup{grid-template-columns:100%}.main .card,.main .question-card{min-width:0}.main .table-wrap{overflow:auto}}
+@media(max-width:560px){.brand strong{font-size:18px}.brand-mark{height:33px;width:33px}.sidebar #account{font-size:12px;padding:10px}.sidebar .nav{gap:0}.sidebar .nav-item,.libraryMenu summary{padding:8px 5px;font-size:clamp(11px,3vw,13px)}.libraryMenu summary span{display:none}.libraryGrid{padding:8px;grid-template-columns:1fr 1fr;gap:2px}.libraryGrid .nav-item{white-space:normal;font-size:12px}.profileRow{margin:9px 0;font-size:11px}.startGrid{gap:16px}#playGiro{padding:20px 16px}.sticker{font-size:9px;letter-spacing:.02em}.giroName{font-size:clamp(35px,10vw,50px);margin:12px 0 5px}.dialArt{width:43%;right:0;top:48%}.giroMsg{font-size:13px;max-width:53%}.giroAction{margin-top:14px;font-size:14px;gap:15px;padding:8px 15px}.dailyPanel{display:flex;gap:7px;padding:16px 18px}.dayCount b{font-size:25px}.dailyPanel button{align-self:flex-start}.trainTitle{margin:24px 0 12px}.trainTitle h2{font-size:24px}.drills{gap:13px}.drills button b{font-size:17px}.top-meta{display:none}.hero-card{padding:20px}.question-card,.session-area>*{min-width:0;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.wedges,.drills button{transition:none}}
+</style></head>
 <body>
 <div class="app-shell">
 <aside class="sidebar">
@@ -62,5 +109,5 @@
 <section class="page" data-view="analytics"><article class="card"><div class="card-head"><div><p class="eyebrow">DESEMPENHO</p><h3>Por matéria</h3></div></div><div class="table-wrap"><table><thead><tr><th>Matéria</th><th>Peso</th><th>Amostra</th><th>Acerto</th><th>Domínio</th><th>Erros</th></tr></thead><tbody id="analyticsBody"></tbody></table></div></article><article class="card" style="margin-top:14px"><div class="card-head"><div><p class="eyebrow">CAUSAS</p><h3>Por que os erros acontecem</h3></div></div><div id="causeBreakdown" class="cause-breakdown"></div></article></section>
 </main></div>
 <script src="data.js"></script><script src="learning-materials.js"></script><script src="oab-intelligence.js"></script><script defer src="nav-fallback.js"></script>
-<script src="giro44.js"></script><script src="giro45.js"></script><script src="giro46.js"></script><script type="module" src="app.js?v=letras2"></script>
+<script src="giro44.js"></script><script src="giro45.js"></script><script src="giro46.js"></script><script type="module" src="portal-estudos.js?v=roda3"></script>
 <dialog id="giroDialog" aria-label="Giro de 5"><form method="dialog"><button>← Voltar ao painel</button></form><iframe title="Giro de 5" id="giroFrame"></iframe></dialog></body></html>
