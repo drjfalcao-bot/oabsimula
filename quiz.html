@@ -11,19 +11,15 @@ article{max-width:740px;margin:30px auto;padding:clamp(16px,3vw,34px);background
 article button{width:100%;margin:7px 0}.answer{display:flex;align-items:center;text-align:left;font-weight:500;gap:12px}.answer b{background:#162c31;color:white;min-width:30px;text-align:center;border-radius:9px;padding:4px}.answer:disabled{box-shadow:none;cursor:default}.primary,#again{background:#ffcd39}#feedback{margin-top:16px;padding:15px;background:#f4ecd6;border-radius:14px}#feedback p{margin:5px 0}.line{padding:10px 0;border-top:1px dashed}.line b{display:block}.score{background:conic-gradient(#21c68c var(--pct),#eee5cf 0);border-radius:50%;display:grid;place-items:center;width:130px;height:130px;margin:0 auto 20px}.score b{display:grid;place-items:center;background:#fffdf5;border-radius:50%;width:103px;height:103px;font-size:32px}
 @media(max-width:730px){main{padding:0 16px}header{padding:14px 0}.stage,.intro{display:contents}#root{display:flex;flex-direction:column;text-align:center}.tag{align-self:center;margin-top:22px;font-size:11px}h1{font-size:clamp(46px,13vw,76px);margin:16px 0 8px}h1 br{display:none}.intro p{margin:4px auto 20px;font-size:14px}.dial{width:min(100%,46vh,420px)}.stats{order:4;justify-content:center;margin:20px 0 12px}details{order:5;width:100%;margin:auto}article{text-align:left;width:100%;margin:18px auto}#spin{font-size:4.5vw}.row small{font-size:11px}.answer{font-size:15px;padding:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px}.options button{margin:0;font-size:15px}#areas{padding:20px 0;scroll-margin-top:12px}.jump{order:5;margin:8px 0 14px}#areas p{margin:0 auto 18px}#areas h2,#areas p{text-align:center}#spin{font-size:clamp(13px,4vw,24px)}.dial:after{width:6%;left:47%;height:8%}
 </style>
 <main><header><b>OAB · APROVA</b><a href="./">Abrir plataforma ↗</a></header><div id="root"></div><footer>Treino gratuito · 1ª fase · Sem cadastro</footer></main>
-<script src="data.js"></script>
+<script src="data.js"></script><script src="giro44.js"></script><script src="giro45.js"></script><script src="giro46.js"></script>
 <script>
 const root=document.getElementById('root');
 const names=Object.fromEntries(OAB_SUBJECTS.map(s=>[s.id,s.name]));
-const groups=[
- ['Ética e Constituição',['etica','constitucional'],'#d8ebff'],
- ['Civil e Empresas',['civil','processo-civil','empresarial'],'#e7e1fb'],
- ['Penal',['penal','processo-penal'],'#ffe9d6'],
- ['Trabalho',['trabalho','processo-trabalho'],'#d5f2e7'],
- ['Estado e Tributos',['administrativo','tributario'],'#f7efca']
-];
+const groups=OAB_SUBJECTS.map(s=>[s.name,[s.id]]);
+const bank=[...OAB_QUESTIONS,...(window.GIRO||[])];
 function shuffle(list){
  const a=[...list];
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -31,30 +27,35 @@ function shuffle(list){
 }
 let round=[],results=[],started,mode,previous=new Set();
 function pick(ids){
- const pool=shuffle(OAB_QUESTIONS.filter(q=>ids.includes(q.subject)));
+ const pool=shuffle(bank.filter(q=>ids.includes(q.subject)));
  return pool.sort((a,b)=>Number(previous.has(a.id))-Number(previous.has(b.id)));
 }
-function draw(i){return i===-1?shuffle(groups.map(g=>pick(g[1])[0])):pick(groups[i][1]).slice(0,5)}
-const icons=['M12 3v18M5 21h14M3 7l9-2 9 2M5 7l-4 9h8L5 7M19 7l-4 9h8z','M3 21h18M5 21V4h9v17M14 10h5v11M8 8h3M8 12h3M8 16h3','M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM8 12l3 3 5-6','M3 7h18v14H3zM8 7V3h8v4M3 12q9 4 18 0M12 12v4','M2 9l10-6 10 6zM5 12v6M12 12v6M19 12v6M2 21h20'];
+function draw(i,first){
+ if(i!==-1)return pick(groups[i][1]).slice(0,5);
+ const ids=shuffle(groups.map((_,j)=>j).filter(j=>j!==first));
+ if(first!==undefined)ids.unshift(first);
+ return ids.slice(0,5).map(j=>pick(groups[j][1])[0]);
+}
 let stats={plays:0,best:0,total:0};
 try{stats=JSON.parse(localStorage.getItem('giro5-stats'))||stats}catch{}
 const colors=['#ffd044','#7edcc1','#ff8c72','#b6a2ff','#82caff'];
-const labels=['Ética','Civil','Penal','Trabalho','Tributos'];
+const labels=['Ética','Filosofia','Constit.','D. Humanos','Eleitoral','Internac.','Financeiro','Tributário','Admin.','Ambiental','Civil','ECA','Consumidor','Empresas','Proc. Civil','Penal','Proc. Penal','Previd.','Trabalho','Proc. Trab.'];
 function home(){
- const slices=labels.map((label,i)=>`<g transform="rotate(${i*72} 250 250)"><path d="M250 250L116 65.5A228 228 0 0 1 384 65.5Z" fill="${colors[i]}" stroke="#162c31" stroke-width="4"/><g transform="translate(250 94) rotate(${i===2||i===3?180:0})"><path d="${icons[i]}" transform="translate(-24 -36) scale(2)" fill="none" stroke="#162c31" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text text-anchor="middle" y="41" font-size="24" font-weight="900" fill="#162c31">${label}</text></g></g>`).join('');
- root.innerHTML=`<div class="stage"><div class="intro"><small class="tag">Desafio da 1ª fase</small><h1>Giro <br>de <em>5</em></h1><p id="cue" aria-live="polite">Gira a roleta pra sortear a primeira área. São cinco perguntas, uma de cada área.</p><div class="stats"><div><b>${Number(stats.plays)}</b><span>Rodadas</span></div><div><b>${Number(stats.total)}</b><span>Acertos</span></div><div><b>${Number(stats.best)}/5</b><span>Recorde</span></div></div><details><summary>Prefiro escolher a área</summary><div class="options"></div></details></div><div class="dial"><svg class="disk" viewBox="0 0 500 500" aria-hidden="true"><circle cx="250" cy="250" r="246" fill="#162c31"/>${slices}${Array.from({length:40},(_,i)=>`<circle cx="250" cy="13" r="4" fill="#fff6de" transform="rotate(${9*i} 250 250)"/>`).join('')}</svg><button id="spin"><span>⟳</span>GIRAR</button></div></div>`;
- groups.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name+' →';b.style.background=colors[i];b.onclick=()=>start(i);root.querySelector('.options').append(b)});
+ if(groups.some(g=>pick(g[1]).length<5)){root.innerHTML='<article>O banco de questões não carregou por completo.<button onclick="location.reload()">Recarregar</button></article>';return}
+ const slices=labels.map((label,i)=>`<g transform="rotate(${i*18} 250 250)"><path d="M250 250L214.33 24.81A228 228 0 0 1 285.67 24.81Z" fill="${colors[i%5]}" stroke="#162c31" stroke-width="3"/><text transform="translate(250 93) rotate(${i>9?90:-90})" text-anchor="middle" y="7" font-size="20" textLength="${Math.min(119,label.length*11)}" lengthAdjust="spacingAndGlyphs" font-weight="850" fill="#162c31">${label}</text></g>`).join('');
+ root.innerHTML=`<div class="stage"><div class="intro"><small class="tag">1ª fase · 20 disciplinas</small><h1>Giro <br>de <em>5</em></h1><p id="cue" aria-live="polite">Gira pra sortear a primeira matéria. A rodada tem cinco questões de cinco disciplinas diferentes.</p><div class="stats"><div><b>${Number(stats.plays)}</b><span>Rodadas</span></div><div><b>${Number(stats.total)}</b><span>Acertos</span></div><div><b>${Number(stats.best)}/5</b><span>Recorde</span></div></div><a class="jump" href="#areas">Escolher uma das 20 disciplinas ↓</a></div><div class="dial"><svg class="disk" viewBox="0 0 500 500" aria-hidden="true"><circle cx="250" cy="250" r="246" fill="#162c31"/>${slices}${Array.from({length:40},(_,i)=>`<circle cx="250" cy="13" r="4" fill="#fff6de" transform="rotate(${9*i} 250 250)"/>`).join('')}</svg><button id="spin"><span>⟳</span>GIRAR</button></div></div><section id="areas"><h2>Treino por disciplina</h2><p>5 questões da matéria que tu escolher.</p><div class="options"></div></section>`;
+ groups.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name+' · '+pick(groups[i][1]).length;b.style.background=colors[i%5];b.onclick=()=>start(i);root.querySelector('.options').append(b)});
  const spin=root.querySelector('#spin');
  spin.onclick=()=>{
- const i=Math.floor(Math.random()*5);
+ const i=Math.floor(Math.random()*20);
  root.querySelectorAll('button').forEach(b=>b.disabled=true);
- root.querySelector('.disk').style.transform='rotate('+(1440-i*72)+'deg)';
+ root.querySelector('.disk').style.transform='rotate('+(1440-i*18)+'deg)';
  const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1800;
- setTimeout(()=>{spin.textContent=labels[i];root.querySelector('#cue').textContent='Primeira área · '+groups[i][0];setTimeout(()=>start(-1,i),800)},delay);
+ setTimeout(()=>{spin.textContent=labels[i];spin.style.fontSize="clamp(11px,3vw,20px)";root.querySelector('#cue').textContent='Primeira área · '+groups[i][0];setTimeout(()=>start(-1,i),800)},delay);
  };
  window.scrollTo(0,0);
 }
-function start(i,first){mode=i;round=draw(i);if(first!==undefined){const n=round.findIndex(q=>groups[first][1].includes(q.subject));[round[0],round[n]]=[round[n],round[0]]}previous=new Set(round.map(q=>q.id));results=[];question()}
+function start(i,first){mode=i;round=draw(i,first);previous=new Set(round.map(q=>q.id));results=[];question()}
 function question(){
  const q=round[results.length];
  root.innerHTML='<article><div class="row"><small></small><strong></strong></div><div class="meter"></div><h2></h2><div id="answers"></div><div aria-live="polite" id="note"></div></article>';
@@ -62,7 +63,7 @@ function question(){
  root.querySelector('strong').textContent=(results.length+1)+' / '+round.length;
  const meter=()=>root.querySelector('.meter').innerHTML=round.map((_,i)=>'<i class="'+(results[i]?(results[i].correct?'hit':'miss'):i===results.length?'here':'')+'"></i>').join('');
  meter();root.querySelector('h2').textContent=q.text;
- const order=shuffle(q.options.map((_,i)=>i));
+ const order=q.official?[0,1,2,3]:shuffle(q.options.map((_,i)=>i));
  order.forEach((choice,j)=>{
  const b=document.createElement('button');b.className='answer';const letter=document.createElement('b');letter.textContent='ABCD'[j];b.append(letter,q.options[choice]);root.querySelector('#answers').append(b);
  b.onclick=()=>{
