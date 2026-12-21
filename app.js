@@ -138,7 +138,32 @@ function renderAll(){renderDashboard();renderPlan();renderStudy();renderErrors()
 function bind(){$$('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));$$('[data-go-page]').forEach(b=>b.onclick=()=>page(b.dataset.goPage));$('quickStudy').onclick=()=>startSession('adaptive');$('heroAdaptive').onclick=()=>startSession('adaptive');$('routineStart').onclick=()=>startSession('adaptive');$('quickReview').onclick=()=>page('errors');$('heroErrors').onclick=()=>page('errors');$('startDueReview').onclick=()=>startSession('review',10,'all');$('savePlan').onclick=()=>{state.profile.targetDate=$('targetDate').value||null;state.profile.targetScore=clamp(Number($('targetScore').value||45),40,70);state.profile.dailyMinutes=clamp(Number($('dailyMinutes').value||60),20,300);state.profile.strategy=$('strategy').value;persist();renderAll();notice('Plano atualizado.');};$('saveCalendar').onclick=()=>{const c={edital:$('calEdital').value,open:$('calOpen').value,close:$('calClose').value,exam:$('calExam').value};localStorage.setItem(CAL_KEY,JSON.stringify(c));state.profile.targetDate=c.exam||null;persist();renderAll();notice('Calendário atualizado.');};$$('[data-subject-filter]').forEach(b=>b.onclick=()=>{state.settings.subjectFilter=b.dataset.subjectFilter;persist();$$('[data-subject-filter]').forEach(x=>x.classList.toggle('active',x===b));renderStudy();});$('trainSubject').onclick=()=>startSession('adaptive',10,selectedSubject);$$('[data-mode]').forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;$$('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));});$('startSession').onclick=()=>startSession(selectedMode,Number($('questionLimit').value),$('questionSubject').value);$('prevQuestion').onclick=()=>{if(session&&session.index>0){session.index--;session.questionStartedAt=now();renderQuestion();}};$('nextQuestion').onclick=nextQuestion;$('finishSession').onclick=finishSession;['errorSearch','errorSubject','errorCause','errorStatus'].forEach(id=>$(id).addEventListener(id==='errorSearch'?'input':'change',renderErrors));}
 
 async function hydrateQuestionBank(){try{const imported=await getAllQuestions();const map=new Map(BUILTIN.map(q=>[q.id,q]));imported.forEach(q=>map.set(q.id,q));QUESTIONS=[...map.values()];renderQuestionSelectors();renderAll();}catch(e){console.warn('Banco ampliado indisponível; usando base local.',e);QUESTIONS=[...BUILTIN];}}
-function bootstrap(){trainingHome();renderQuestionSelectors();bind();renderAll();hydrateQuestionBank();}
+function importGiro(){
+ if(new URLSearchParams(location.search).get('giro')!=='1')return;
+ const before=JSON.stringify(state);
+ try{
+  const rows=JSON.parse(sessionStorage.getItem('giro-pending')||'null');
+  if(!Array.isArray(rows)||rows.length!==5||new Set(rows.map(r=>r.id)).size!==5)return;
+  const id='giro-'+rows[0].ts;
+  if(!state.sessions.some(s=>s.id===id)){
+   let hits=0,duration=0;
+   for(const row of rows){
+    const q=BUILTIN.find(x=>x.id===row.id);
+    if(!q||!Number.isInteger(row.choice)||row.choice<0||row.choice>=q.options.length||!Number.isSafeInteger(row.ts)||!Number.isSafeInteger(row.timeMs))throw Error();
+    const correct=row.choice===q.correct,timeMs=clamp(row.timeMs,0,3600000);
+    hits+=Number(correct);duration+=timeMs;
+    state.attempts.push({qid:q.id,ruleId:q.ruleId||null,subject:canon(q.subject),topic:topicLabel(q),correct,choice:row.choice,timeMs,mode:'giro',ts:row.ts,cause:null,origin:q.origin||null});
+    updateReview(q,correct);
+   }
+   state.sessions.unshift({id,mode:'giro',total:5,correct:hits,duration,ts:now()});
+   state.sessions=state.sessions.slice(0,50);persist();
+  }
+  sessionStorage.removeItem('giro-pending');
+  notice('Rodada salva no perfil visitante deste navegador.');
+ }catch{state=JSON.parse(before);notice('Não foi possível salvar a rodada neste navegador.')}
+}
+
+function bootstrap(){trainingHome();importGiro();renderQuestionSelectors();bind();renderAll();hydrateQuestionBank();}
 function trainingHome(){
  const dashboard=document.querySelector('[data-view="dashboard"]');
  const dates=dashboard.firstElementChild;
@@ -169,7 +194,7 @@ function trainingHome(){
  <button id="five">Quiz rápido →<span>5 questões com correção imediata</span></button>
  <button id="focus">Ponto fraco<span id="weak">Treine a matéria com mais erros</span></button>
  <button id="memory">De memória<span>Responda mentalmente antes de ver as alternativas</span></button>
- </div></section>`);
+ </div><a href="quiz.html" style="display:inline-block;color:#adf2d6;margin-top:18px;text-decoration:underline">Giro de 5 · desafio gratuito por área ↗</a></section>`);
  $('five').onclick=()=>startSession('quiz',5,'all');
  $('focus').onclick=()=>{const id=weakest();startSession(id?'foco':'adaptive',5,id||'all')};
  $('memory').onclick=()=>startSession('memória',5,'all');
