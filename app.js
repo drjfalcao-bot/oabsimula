@@ -3,7 +3,7 @@ import { getAllQuestions } from './question-bank.js';
 const CFG=window.OAB_CONFIG;
 const SUBJECTS=window.OAB_SUBJECTS||[];
 const INTEL=window.OAB_INTELLIGENCE||null;
-const BUILTIN=[...(window.OAB_QUESTIONS||[])];
+const BUILTIN=[...(window.OAB_QUESTIONS||[]),...(window.GIRO||[])];
 let STORAGE_KEY='oab-aprova-premium-v1';
 let CAL_KEY='oab-aprova-calendar-v1';
 const DAY=86400000,HOUR=3600000;
