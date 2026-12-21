@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giro de 5 | OAB Aprova</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#10263a;font:16px/1.5 system-ui,sans-serif}main{max-width:730px;margin:auto;padding:20px 16px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:22px}header b{letter-spacing:.08em}a{color:#146961;font-weight:650}article{background:white;padding:clamp(18px,4vw,34px);border-radius:24px;box-shadow:0 10px 30px #153b4510}h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.045em;line-height:1.1;margin:16px 0}h2{font-size:clamp(18px,3vw,21px);line-height:1.45}small{font-weight:750;letter-spacing:.08em;color:#176960}p,footer{color:#516372}button,.cta{font:inherit;font-weight:650;border:1px solid #d6dfde;cursor:pointer;background:white;color:inherit;padding:15px;border-radius:14px;text-align:left;display:block;width:100%;margin:10px 0;text-decoration:none}button:enabled:hover{border-color:#108773;background:#edf9f7}.primary,.cta,.primary:enabled:hover{color:white;background:#0a645b;text-align:center}.tile{background:var(--t);border:0;min-height:79px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{margin:0}.tile span{display:block;font-size:12px;font-weight:500}.cover{padding:26px;background:linear-gradient(125deg,#10263a,#095b58);color:white;border-radius:20px;margin-bottom:22px}.cover p,.cover small{color:#bdecdc}.cover .primary{background:#a7f4cb;color:#103631}.answer{display:flex;gap:12px;font-weight:450}.answer b{color:#186c64}.good{background:#d7f6e7;border-color:#17936f}.bad{background:#ffebe6;border-color:#cb6655}.meter{display:flex;gap:6px;margin:15px 0}.meter i{height:6px;background:#dde7e5;flex:1;border-radius:6px}.meter .hit{background:#119779}.meter .miss{background:#d2674e}.meter .here{background:#69889b}footer{text-align:center;font-size:13px;margin:20px}.line{padding:12px 0;border-bottom:1px solid #dde7e5}.line b{display:block}#feedback{border-left:4px solid #17936f;padding-left:14px;margin:18px 0}button:disabled{opacity:1;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #4084be}
+</style>
+<main><header><b>OAB · APROVA</b><a href="./">Abrir plataforma ↗</a></header><div id="root"></div><footer>Treino gratuito · 1ª fase · Sem cadastro</footer></main>
+<script src="data.js"></script>
+<script>
+const root=document.getElementById('root');
+const names=Object.fromEntries(OAB_SUBJECTS.map(s=>[s.id,s.name]));
+const groups=[
+ ['Ética e Constituição',['etica','constitucional'],'#d8ebff'],
+ ['Civil e Empresas',['civil','processo-civil','empresarial'],'#e7e1fb'],
+ ['Penal',['penal','processo-penal'],'#ffe9d6'],
+ ['Trabalho',['trabalho','processo-trabalho'],'#d5f2e7'],
+ ['Estado e Tributos',['administrativo','tributario'],'#f7efca']
+];
+function shuffle(list){
+ const a=[...list];
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+}
+let round=[],results=[],started,mode,previous=new Set();
+function pick(ids){
+ const pool=shuffle(OAB_QUESTIONS.filter(q=>ids.includes(q.subject)));
+ return pool.sort((a,b)=>Number(previous.has(a.id))-Number(previous.has(b.id)));
+}
+function draw(i){return i===-1?shuffle(groups.map(g=>pick(g[1])[0])):pick(groups[i][1]).slice(0,5)}
+function home(){
+ root.innerHTML='<div class="cover"><small>GIRO DE 5</small><h1>Quanto tu lembra?</h1><p>Uma pergunta de cada área. Descobre onde errou e por quê.</p><button class="primary" id="mix">Começar desafio misto →</button></div><h2>Ou escolhe uma área</h2><div class="tiles"></div>';
+ document.getElementById('mix').onclick=()=>start(-1);
+ groups.forEach(([name,ids,color],i)=>{
+ const b=document.createElement('button');b.className='tile';b.style.setProperty('--t',color);b.textContent=name;
+ const info=document.createElement('span');info.textContent=draw(i).length+' questões';b.append(info);b.onclick=()=>start(i);root.querySelector('.tiles').append(b);
+ });window.scrollTo(0,0);
+}
+function start(i){mode=i;round=draw(i);previous=new Set(round.map(q=>q.id));results=[];question()}
+function question(){
+ const q=round[results.length];
+ root.innerHTML='<article><div class="row"><small></small><strong></strong></div><div class="meter"></div><h2></h2><div id="answers"></div><div aria-live="polite" id="note"></div></article>';
+ root.querySelector('small').textContent=names[q.subject];
+ root.querySelector('strong').textContent=(results.length+1)+' / '+round.length;
+ const meter=()=>root.querySelector('.meter').innerHTML=round.map((_,i)=>'<i class="'+(results[i]?(results[i].correct?'hit':'miss'):i===results.length?'here':'')+'"></i>').join('');
+ meter();root.querySelector('h2').textContent=q.text;
+ const order=shuffle(q.options.map((_,i)=>i));
+ order.forEach((choice,j)=>{
+ const b=document.createElement('button');b.className='answer';const letter=document.createElement('b');letter.textContent='ABCD'[j];b.append(letter,q.options[choice]);root.querySelector('#answers').append(b);
+ b.onclick=()=>{
+ if(b.disabled)return;
+ const correct=choice===q.correct;
+ results.push({id:q.id,choice,correct,timeMs:Date.now()-started,ts:Date.now()});
+ root.querySelectorAll('.answer').forEach((x,k)=>{x.disabled=true;if(order[k]===q.correct)x.classList.add('good');else if(x===b)x.classList.add('bad')});
+ meter();const note=root.querySelector('#note');
+ note.innerHTML='<div id="feedback"><b></b><p></p></div><button class="primary"></button>';
+ note.querySelector('b').textContent=correct?'Acertou!':'Resposta correta · '+'ABCD'[order.indexOf(q.correct)];
+ note.querySelector('p').textContent=q.explanation;
+ const last=results.length===round.length,next=note.querySelector('button');next.textContent=last?'Ver resultado →':'Próxima →';next.onclick=last?finish:question;note.scrollIntoView({block:'nearest'});
+ };
+ });started=Date.now();window.scrollTo(0,0);
+}
+function finish(){
+ const hits=results.filter(r=>r.correct).length;
+ root.innerHTML='<article><small>RESULTADO DA RODADA</small><h1>'+hits+' de '+round.length+' acertos</h1><p>'+ (hits===round.length?'Experimenta outra área para ampliar o treino.':'Leva os erros desta rodada para a revisão no painel.')+'</p><div id="summary"></div><button class="primary" id="save">Salvar como visitante e abrir painel →</button><button id="again">Outra rodada</button><button id="menu">Escolher área</button><p id="status"></p></article>';
+ results.forEach((r,i)=>{const line=document.createElement('div');line.className='line';const t=document.createElement('b');t.textContent=(r.correct?'✓ Acertou':'Revisar')+' · '+names[round[i].subject];line.append(t,round[i].topic);root.querySelector('#summary').append(line)});
+ root.querySelector('#save').onclick=()=>{try{sessionStorage.setItem('giro-pending',JSON.stringify(results));location.href='./?giro=1'}catch{root.querySelector('#status').textContent='O navegador bloqueou o armazenamento. A rodada continua disponível aqui.'}};
+ root.querySelector('#again').onclick=()=>start(mode);root.querySelector('#menu').onclick=home;window.scrollTo(0,0);
+}
+home();
+</script></html>
