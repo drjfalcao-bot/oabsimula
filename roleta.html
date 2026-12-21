@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giro de 5 · Roleta | OAB Aprova</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#fff6de radial-gradient(#ecdfbf 1px,transparent 1.3px) 0 0/19px 19px;color:#162c31;font:16px/1.45 system-ui,sans-serif}main{max-width:1060px;padding:0 24px;margin:auto}header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:8px}header{padding:22px 0;border-bottom:2px solid}header b{font-size:19px;font-weight:950;letter-spacing:-1px}a{font-weight:750;color:inherit;font-size:14px}footer{justify-content:center;font-size:13px;padding:22px 0;font-weight:600}
+.stage{display:grid;grid-template-columns:45% 55%;align-items:center;min-height:70vh;padding:40px 0 14px}
+h1{font-size:clamp(72px,9vw,115px);line-height:.85;letter-spacing:-.085em;margin:24px 0;font-weight:1000}h1 em{color:#f34e35;font-style:normal}small{font-weight:900;letter-spacing:.09em;text-transform:uppercase}.tag{display:inline-block;transform:rotate(-4deg);background:#ffcf3e;padding:6px 13px;border:2px solid;border-radius:6px}
+p{max-width:35ch}.dial{position:relative;width:min(100%,520px);margin:auto;aspect-ratio:1;isolation:isolate}.disk{width:100%;height:100%;filter:drop-shadow(0 8px 0 #162c31);transition:transform 1.8s cubic-bezier(.14,.68,.12,1)}.dial:after{content:'';position:absolute;left:45%;width:10%;top:-2%;height:13%;background:#162c31;clip-path:polygon(0 0,100% 0,50% 100%)}button{font:inherit;font-weight:800;cursor:pointer;color:inherit;border:2px solid #162c31;background:#fffdf4;box-shadow:0 4px #162c31;border-radius:15px;padding:14px;transition:transform .15s}button:hover:enabled{transform:translateY(-2px)}button:active:enabled{transform:translateY(3px);box-shadow:none}button:focus-visible{outline:4px solid #0366cb;outline-offset:3px}
+#spin{position:absolute;inset:34%;border-radius:50%;font-weight:950;font-size:clamp(16px,3vw,28px);letter-spacing:-.04em;border:4px solid;line-height:1.1;padding:0}#spin span{display:block;font-size:1.5em}#spin:disabled{cursor:wait}
+.stats{display:flex;gap:24px;margin:24px 0}.stats b{font-size:24px}.stats span{display:block;font-size:12px;font-weight:700}details{max-width:340px}summary{font-weight:800;cursor:pointer;text-decoration:underline}.options button{width:100%;margin:6px 0;text-align:left}
+article{max-width:740px;margin:30px auto;padding:clamp(16px,3vw,34px);background:#fffdf5;border:2px solid;border-radius:24px;box-shadow:6px 7px #162c31}article h1{font-size:36px;line-height:1.1;letter-spacing:-.04em}article p{max-width:none}h2{font-size:clamp(17px,2vw,22px);line-height:1.4}.meter{display:flex;gap:6px;margin:14px 0}.meter i{height:10px;flex:1;border-radius:10px;background:#ede7d8}.meter .here{background:#ffc43b}.meter .hit,.good{background:#82e4bd}.meter .miss,.bad{background:#ff9d87}
+article button{width:100%;margin:7px 0}.answer{display:flex;align-items:center;text-align:left;font-weight:500;gap:12px}.answer b{background:#162c31;color:white;min-width:30px;text-align:center;border-radius:9px;padding:4px}.answer:disabled{box-shadow:none;cursor:default}.primary,#again{background:#ffcd39}#feedback{margin-top:16px;padding:15px;background:#f4ecd6;border-radius:14px}#feedback p{margin:5px 0}.line{padding:10px 0;border-top:1px dashed}.line b{display:block}.score{background:conic-gradient(#21c68c var(--pct),#eee5cf 0);border-radius:50%;display:grid;place-items:center;width:130px;height:130px;margin:0 auto 20px}.score b{display:grid;place-items:center;background:#fffdf5;border-radius:50%;width:103px;height:103px;font-size:32px}
+@media(max-width:730px){main{padding:0 16px}header{padding:14px 0}.stage,.intro{display:contents}#root{display:flex;flex-direction:column;text-align:center}.tag{align-self:center;margin-top:22px;font-size:11px}h1{font-size:clamp(46px,13vw,76px);margin:16px 0 8px}h1 br{display:none}.intro p{margin:4px auto 20px;font-size:14px}.dial{width:min(100%,46vh,420px)}.stats{order:4;justify-content:center;margin:20px 0 12px}details{order:5;width:100%;margin:auto}article{text-align:left;width:100%;margin:18px auto}#spin{font-size:4.5vw}.row small{font-size:11px}.answer{font-size:15px;padding:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main><header><b>OAB · APROVA</b><a href="./">Abrir plataforma ↗</a></header><div id="root"></div><footer>Treino gratuito · 1ª fase · Sem cadastro</footer></main>
+<script src="data.js"></script>
+<script>
+const root=document.getElementById('root');
+const names=Object.fromEntries(OAB_SUBJECTS.map(s=>[s.id,s.name]));
+const groups=[
+ ['Ética e Constituição',['etica','constitucional'],'#d8ebff'],
+ ['Civil e Empresas',['civil','processo-civil','empresarial'],'#e7e1fb'],
+ ['Penal',['penal','processo-penal'],'#ffe9d6'],
+ ['Trabalho',['trabalho','processo-trabalho'],'#d5f2e7'],
+ ['Estado e Tributos',['administrativo','tributario'],'#f7efca']
+];
+function shuffle(list){
+ const a=[...list];
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+}
+let round=[],results=[],started,mode,previous=new Set();
+function pick(ids){
+ const pool=shuffle(OAB_QUESTIONS.filter(q=>ids.includes(q.subject)));
+ return pool.sort((a,b)=>Number(previous.has(a.id))-Number(previous.has(b.id)));
+}
+function draw(i){return i===-1?shuffle(groups.map(g=>pick(g[1])[0])):pick(groups[i][1]).slice(0,5)}
+const icons=['M12 3v18M5 21h14M3 7l9-2 9 2M5 7l-4 9h8L5 7M19 7l-4 9h8z','M3 21h18M5 21V4h9v17M14 10h5v11M8 8h3M8 12h3M8 16h3','M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM8 12l3 3 5-6','M3 7h18v14H3zM8 7V3h8v4M3 12q9 4 18 0M12 12v4','M2 9l10-6 10 6zM5 12v6M12 12v6M19 12v6M2 21h20'];
+let stats={plays:0,best:0,total:0};
+try{stats=JSON.parse(localStorage.getItem('giro5-stats'))||stats}catch{}
+const colors=['#ffd044','#7edcc1','#ff8c72','#b6a2ff','#82caff'];
+const labels=['Ética','Civil','Penal','Trabalho','Tributos'];
+function home(){
+ const slices=labels.map((label,i)=>`<g transform="rotate(${i*72} 250 250)"><path d="M250 250L116 65.5A228 228 0 0 1 384 65.5Z" fill="${colors[i]}" stroke="#162c31" stroke-width="4"/><g transform="translate(250 94) rotate(${i===2||i===3?180:0})"><path d="${icons[i]}" transform="translate(-24 -36) scale(2)" fill="none" stroke="#162c31" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text text-anchor="middle" y="41" font-size="24" font-weight="900" fill="#162c31">${label}</text></g></g>`).join('');
+ root.innerHTML=`<div class="stage"><div class="intro"><small class="tag">Desafio da 1ª fase</small><h1>Giro <br>de <em>5</em></h1><p id="cue" aria-live="polite">Gira a roleta pra sortear a primeira área. São cinco perguntas, uma de cada área.</p><div class="stats"><div><b>${Number(stats.plays)}</b><span>Rodadas</span></div><div><b>${Number(stats.total)}</b><span>Acertos</span></div><div><b>${Number(stats.best)}/5</b><span>Recorde</span></div></div><details><summary>Prefiro escolher a área</summary><div class="options"></div></details></div><div class="dial"><svg class="disk" viewBox="0 0 500 500" aria-hidden="true"><circle cx="250" cy="250" r="246" fill="#162c31"/>${slices}${Array.from({length:40},(_,i)=>`<circle cx="250" cy="13" r="4" fill="#fff6de" transform="rotate(${9*i} 250 250)"/>`).join('')}</svg><button id="spin"><span>⟳</span>GIRAR</button></div></div>`;
+ groups.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name+' →';b.style.background=colors[i];b.onclick=()=>start(i);root.querySelector('.options').append(b)});
+ const spin=root.querySelector('#spin');
+ spin.onclick=()=>{
+ const i=Math.floor(Math.random()*5);
+ root.querySelectorAll('button').forEach(b=>b.disabled=true);
+ root.querySelector('.disk').style.transform='rotate('+(1440-i*72)+'deg)';
+ const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1800;
+ setTimeout(()=>{spin.textContent=labels[i];root.querySelector('#cue').textContent='Primeira área · '+groups[i][0];setTimeout(()=>start(-1,i),800)},delay);
+ };
+ window.scrollTo(0,0);
+}
+function start(i,first){mode=i;round=draw(i);if(first!==undefined){const n=round.findIndex(q=>groups[first][1].includes(q.subject));[round[0],round[n]]=[round[n],round[0]]}previous=new Set(round.map(q=>q.id));results=[];question()}
+function question(){
+ const q=round[results.length];
+ root.innerHTML='<article><div class="row"><small></small><strong></strong></div><div class="meter"></div><h2></h2><div id="answers"></div><div aria-live="polite" id="note"></div></article>';
+ root.querySelector('small').textContent=names[q.subject];
+ root.querySelector('strong').textContent=(results.length+1)+' / '+round.length;
+ const meter=()=>root.querySelector('.meter').innerHTML=round.map((_,i)=>'<i class="'+(results[i]?(results[i].correct?'hit':'miss'):i===results.length?'here':'')+'"></i>').join('');
+ meter();root.querySelector('h2').textContent=q.text;
+ const order=shuffle(q.options.map((_,i)=>i));
+ order.forEach((choice,j)=>{
+ const b=document.createElement('button');b.className='answer';const letter=document.createElement('b');letter.textContent='ABCD'[j];b.append(letter,q.options[choice]);root.querySelector('#answers').append(b);
+ b.onclick=()=>{
+ if(b.disabled)return;
+ const correct=choice===q.correct;
+ results.push({id:q.id,choice,correct,timeMs:Date.now()-started,ts:Date.now()});
+ root.querySelectorAll('.answer').forEach((x,k)=>{x.disabled=true;if(order[k]===q.correct)x.classList.add('good');else if(x===b)x.classList.add('bad')});
+ meter();const note=root.querySelector('#note');
+ note.innerHTML='<div id="feedback"><b></b><p></p></div><button class="primary"></button>';
+ note.querySelector('b').textContent=correct?'✓ Acertou!':'Resposta correta · '+'ABCD'[order.indexOf(q.correct)];
+ note.querySelector('p').textContent=q.explanation;
+ const last=results.length===round.length,next=note.querySelector('button');next.textContent=last?'Ver resultado →':'Próxima →';next.onclick=last?finish:question;note.scrollIntoView({block:'nearest'});
+ };
+ });started=Date.now();window.scrollTo(0,0);
+}
+function finish(){
+ const hits=results.filter(r=>r.correct).length;
+ const record=hits>stats.best;
+ stats.plays++;stats.total+=hits;stats.best=Math.max(hits,stats.best);
+ try{localStorage.setItem('giro5-stats',JSON.stringify(stats))}catch{}
+ root.innerHTML='<article><div class="score" style="--pct:'+hits*20+'%"><b>'+hits+'/5</b></div><small>'+(hits===5?'RODADA PERFEITA':record?'NOVO RECORDE':'RODADA CONCLUÍDA')+'</small><h1>'+hits+' de '+round.length+' acertos</h1><p>'+ (hits===round.length?'Experimenta outra área para ampliar o treino.':'Confere os temas para revisar antes de jogar de novo.')+'</p><div id="summary"></div><button class="primary" id="save">Salvar como visitante e abrir painel →</button><button id="again">Jogar de novo →</button><button id="menu">Voltar à roleta</button><p id="status"></p></article>';
+ results.forEach((r,i)=>{const line=document.createElement('div');line.className='line';const t=document.createElement('b');t.textContent=(r.correct?'✓ Acertou':'Revisar')+' · '+names[round[i].subject];line.append(t,round[i].topic);root.querySelector('#summary').append(line)});
+ root.querySelector('#save').onclick=()=>{try{sessionStorage.setItem('giro-pending',JSON.stringify(results));location.href='./?giro=1'}catch{root.querySelector('#status').textContent='O navegador bloqueou o armazenamento. A rodada continua disponível aqui.'}};
+ root.querySelector('#again').onclick=()=>start(mode);root.querySelector('#menu').onclick=home;window.scrollTo(0,0);
+}
+home();
+</script></html>
