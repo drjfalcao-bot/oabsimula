@@ -1,7 +1,11 @@
 import { getCalibratedQuestions } from './fgv-bank.js';
 import { getExpandedQuestions, EXPANDED_QUESTION_COUNT } from './expanded-bank.js';
-import { getOfficialFgvQuestions, OFFICIAL_FGV_ACTIVE_TARGET, OFFICIAL_FGV_QUESTION_TOTAL, OFFICIAL_FGV_ANNULLED_COUNT, clearOfficialFgvCache } from './official-fgv-bank.js';
+import { curatedOfficial, getOfficialFgvQuestions, OFFICIAL_FGV_ACTIVE_TARGET, OFFICIAL_FGV_QUESTION_TOTAL, OFFICIAL_FGV_ANNULLED_COUNT, clearOfficialFgvCache } from './official-fgv-bank.js?v=curadoria1';
 
+export {curatedOfficial};
+function externalAllowed(q){
+ return q && !q.official && q.origin!=='official-fgv' && !/^fgv-oab/i.test(q.id) && q.extractionKeyMatchesOfficial!==false && q.studyEligible!==false;
+}
 const DB_NAME = 'oab-aprova-question-bank';
 const DB_VERSION = 2;
 const STORE = 'questions';
@@ -128,7 +132,7 @@ function loadScript(src) {
       existing.addEventListener('load', resolve, { once: true }); existing.addEventListener('error', reject, { once: true }); return;
     }
     const script = document.createElement('script'); script.src = src; script.async = true;
-    script.onload = () => { script.dataset.loaded = '1'; resolve(); }; script.onerror = () => reject(new Error(`Falha ao carregar ${src}`)); document.head.appendChild(script);
+    script.onload = () => { script.dataset.loaded = '1'; resolve(); }; script.onerror = () => { script.remove(); reject(new Error(`Falha ao carregar ${src}`)); }; document.head.appendChild(script);
   });
 }
 
@@ -180,15 +184,16 @@ export async function getOfflineEditorialQuestions({forceOfficial=false,includeD
 }
 
 export async function getAllQuestions(options = {}) {
-  await calibrateBuiltins();
+  await calibrateBuiltins().catch(() => {});
   const [editorial, local, cloud] = await Promise.all([
     getOfflineEditorialQuestions({forceOfficial:Boolean(options.force),includeDrafts:Boolean(options.includeDrafts)}),
     getLocalQuestions().catch(() => []),
     getCloudQuestions(options).catch(() => [])
   ]);
   const merged = new Map(editorial.map(q => [q.id, q]));
-  local.forEach(q => merged.set(q.id, { ...q, storage: 'local' }));
-  cloud.forEach(q => merged.set(q.id, { ...q, storage: 'central' }));
+  local.filter(externalAllowed).forEach(q => merged.set(q.id, { ...q, storage: 'local' }));
+  cloud.filter(externalAllowed).forEach(q => merged.set(q.id, { ...q, storage: 'central' }));
+  for(const q of window.OAB_QUESTIONS||[])merged.set(q.id,q);
   return prepareBank([...merged.values()]);
 }
 
@@ -202,7 +207,7 @@ export async function getQuestionBankBreakdown(options={}) {
     getCloudQuestions(options).catch(() => [])
   ]);
   const official = editorial.filter(q=>q.official&&q.origin==='official-fgv').length;
-  const mergedExternal = new Map(); editorial.forEach(q => mergedExternal.set(q.id, q)); local.forEach(q => mergedExternal.set(q.id, q)); cloud.forEach(q => mergedExternal.set(q.id, q));
+  const mergedExternal = new Map(); editorial.forEach(q => mergedExternal.set(q.id, q)); local.filter(externalAllowed).forEach(q => mergedExternal.set(q.id, q)); cloud.filter(externalAllowed).forEach(q => mergedExternal.set(q.id, q));
   return {
     builtin: editorialSeed + editorialExpanded + official,
     editorialSeed,
@@ -217,7 +222,7 @@ export async function getQuestionBankBreakdown(options={}) {
     local: local.length,
     central: cloud.length,
     externalUnique: mergedExternal.size,
-    total: editorialSeed + mergedExternal.size
+    total: new Set([...mergedExternal.keys(),...(window.OAB_QUESTIONS||[]).map(q=>q.id)]).size
   };
 }
 
