@@ -1,0 +1,17 @@
+{
+  "name": "OAB Aprova",
+  "short_name": "OAB Aprova",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffefa",
+  "theme_color": "#183638",
+  "icons": [
+    {
+      "src": "oab-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
