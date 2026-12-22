@@ -1,3 +1,4 @@
+import {comments} from './comentarios-giro.js';
 // Banco oficial FGV/OAB — 42º ao 46º Exame de Ordem Unificado, prova Tipo 1.
 //
 // Estratégia de ingestão:
@@ -61,7 +62,7 @@ export const OFFICIAL_FGV_ANNULLED = Object.freeze([
   {exam:43,question:74}
 ]);
 export const OFFICIAL_FGV_ANNULLED_COUNT = OFFICIAL_FGV_ANNULLED.length;
-export const OFFICIAL_FGV_ACTIVE_TARGET = OFFICIAL_FGV_QUESTION_TOTAL - OFFICIAL_FGV_ANNULLED_COUNT;
+export const OFFICIAL_FGV_ACTIVE_TARGET = Object.keys(comments).length;
 
 let memoryCache = null;
 let inflight = null;
@@ -134,20 +135,28 @@ export function validateOfficialFgvConfig(){
   return issues;
 }
 
-export async function getOfficialFgvQuestions({force=false}={}){
-  if(memoryCache&&!force)return memoryCache.map(q=>({...q,options:[...q.options],sources:q.sources.map(s=>({...s}))}));
-  if(inflight&&!force)return inflight;
-  inflight=(async()=>{
-    const configIssues=validateOfficialFgvConfig();
-    if(configIssues.length)throw new Error(`Banco FGV oficial com configuração inválida: ${configIssues.join('; ')}`);
-    const exams=Object.keys(OFFICIAL_FGV_EXAMS).map(Number).sort((a,b)=>a-b);
-    const parts=await Promise.all(exams.map(async exam=>normalizeExam(exam,await fetchExam(exam))));
-    const all=parts.flat();
-    if(all.length!==OFFICIAL_FGV_ACTIVE_TARGET)throw new Error(`Banco FGV: esperado ${OFFICIAL_FGV_ACTIVE_TARGET} questões válidas, recebido ${all.length}.`);
-    const ids=new Set(all.map(q=>q.id)); if(ids.size!==all.length)throw new Error('Banco FGV: IDs duplicados.');
-    memoryCache=all; return all;
-  })();
-  try{return await inflight;}finally{inflight=null;}
+// Só entram no treino as questões dos cadernos locais com gabarito coincidente e comentário.
+export function curatedOfficial(rows){
+ const indexed=new Map();
+ for(const q of rows){
+  const exam=Number(q.exam),number=Number(q.questionNumber),meta=OFFICIAL_FGV_EXAMS[exam];
+  const id='fgv-oab'+exam+'-t1-q'+String(number).padStart(2,'0');
+  const key=meta?.key[number-1];
+  if(!meta||q.id!==id||!comments[id]||!['A','B','C','D'].includes(key)||
+     q.correct!==letterIndex(key)||q.options?.length!==4||q.subject!==subjectFor(number))continue;
+  indexed.set(id,{...q,options:[...q.options],explanation:comments[id],official:true,
+   preserveOfficialOrder:true,officialAnswerKey:key,origin:'official-fgv',examNumber:exam,
+   sourceType:'fgv-official',storage:'official',year:meta.year,examDate:meta.examDate,
+   source:'FGV/OAB · '+exam+'º Exame · Tipo 1',
+   sources:[{title:'Caderno Tipo 1',url:meta.questionPdf},{title:'Gabarito',url:meta.keyPdf}]});
+ }
+ return [...indexed.values()];
+}
+export async function getOfficialFgvQuestions(){
+ if(curatedOfficial(window.GIRO||[]).length!==OFFICIAL_FGV_ACTIVE_TARGET){
+  await Promise.all([import('./giro44.js'),import('./giro45.js'),import('./giro46.js')]);
+ }
+ return curatedOfficial(window.GIRO||[]);
 }
 
 export function clearOfficialFgvCache(){
